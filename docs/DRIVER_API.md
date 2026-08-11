@@ -38,7 +38,8 @@ Riders must set `is_online: true` to receive nearby proximity order broadcasts. 
 ```json
 {
   "id": 7,
-  "full_name": "Samuel Rider",
+  "first_name": "Samuel",
+  "last_name": "Rider",
   "is_online": true,
   "is_on_delivery": false
 }
@@ -65,7 +66,8 @@ Riders must set `is_online: true` to receive nearby proximity order broadcasts. 
 ```json
 {
   "id": 7,
-  "full_name": "Samuel Rider",
+  "first_name": "Samuel",
+  "last_name": "Rider",
   "email": "samuel@sportrider.app",
   "phone_number": "+2348087654321",
   "is_verified": true,

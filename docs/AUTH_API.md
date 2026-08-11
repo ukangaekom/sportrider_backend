@@ -38,7 +38,8 @@ There are two separate roles:
 #### Request Body
 ```json
 {
-  "full_name": "Ekom Abasi",
+  "first_name": "Ekom",
+  "last_name": "Abasi",
   "email": "ekom@sportrider.app",
   "phone_number": "+2348012345678",
   "password": "SecurePassword123!"
@@ -49,7 +50,8 @@ There are two separate roles:
 ```json
 {
   "id": 1,
-  "full_name": "Ekom Abasi",
+  "first_name": "Ekom",
+  "last_name": "Abasi",
   "email": "ekom@sportrider.app",
   "phone_number": "+2348012345678",
   "is_verified": false,
@@ -75,7 +77,8 @@ There are two separate roles:
 ```json
 {
   "id": 1,
-  "full_name": "Ekom Abasi",
+  "first_name": "Ekom",
+  "last_name": "Abasi",
   "email": "ekom@sportrider.app",
   "phone_number": "+2348012345678",
   "is_verified": true,
@@ -137,7 +140,8 @@ There are two separate roles:
 #### Request Body
 ```json
 {
-  "full_name": "Samuel Rider",
+  "first_name": "Samuel",
+  "last_name": "Rider",
   "email": "samuel@sportrider.app",
   "phone_number": "+2348087654321",
   "password": "RiderPassword123!"
@@ -148,7 +152,8 @@ There are two separate roles:
 ```json
 {
   "id": 1,
-  "full_name": "Samuel Rider",
+  "first_name": "Samuel",
+  "last_name": "Rider",
   "email": "samuel@sportrider.app",
   "phone_number": "+2348087654321",
   "is_verified": false,

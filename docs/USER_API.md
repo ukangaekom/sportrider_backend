@@ -31,7 +31,8 @@ Authorization: Bearer <user_access_token>
 ```json
 {
   "id": 1,
-  "full_name": "Ekom Abasi",
+  "first_name": "Ekom",
+  "last_name": "Abasi",
   "email": "ekom@sportrider.app",
   "phone_number": "+2348011112222",
   "is_verified": true,

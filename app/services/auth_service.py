@@ -67,7 +67,8 @@ class AuthService:
 
         password_hash = get_password_hash(req.password)
         user = User(
-            full_name=req.full_name,
+            first_name=req.first_name,
+            last_name=req.last_name,
             email=req.email,
             phone_number=req.phone_number,
             password_hash=password_hash,
@@ -96,7 +97,8 @@ class AuthService:
 
         password_hash = get_password_hash(req.password)
         driver = Driver(
-            full_name=req.full_name,
+            first_name=req.first_name,
+            last_name=req.last_name,
             email=req.email,
             phone_number=req.phone_number,
             password_hash=password_hash,

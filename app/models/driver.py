@@ -6,7 +6,8 @@ from app.core.database import Base
 class Driver(Base):
     __tablename__ = "drivers"
 
-    full_name = Column(String(255), nullable=False)
+    first_name = Column(String(255), nullable=False)
+    last_name = Column(String(255), nullable=False)
     email = Column(String(255), unique=True, index=True, nullable=False)
     phone_number = Column(String(50), unique=True, index=True, nullable=False)
     password_hash = Column(String(255), nullable=False)
@@ -38,3 +39,8 @@ class Driver(Base):
     current_lon = Column(Float, nullable=True)
 
     orders = relationship("Order", back_populates="driver")
+
+    @property
+    def full_name(self) -> str:
+        return f"{self.first_name} {self.last_name}"
+

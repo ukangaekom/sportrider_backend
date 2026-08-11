@@ -31,7 +31,8 @@ class DriverResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    full_name: str
+    first_name: str
+    last_name: str
     email: EmailStr
     phone_number: str
     is_verified: bool

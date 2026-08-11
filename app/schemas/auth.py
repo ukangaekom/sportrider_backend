@@ -2,7 +2,8 @@ from pydantic import BaseModel, EmailStr, Field
 
 
 class RegisterRequest(BaseModel):
-    full_name: str = Field(..., min_length=2, max_length=255)
+    first_name: str = Field(..., min_length=1, max_length=128)
+    last_name: str = Field(..., min_length=1, max_length=128)
     email: EmailStr
     phone_number: str = Field(..., pattern=r"^\+?[0-9]{10,15}$")
     password: str = Field(..., min_length=6, max_length=100)

@@ -7,7 +7,8 @@ async def test_user_registration_login_and_dashboard_flow(client):
     reg_resp = await client.post(
         "/api/v1/auth/user/register",
         json={
-            "full_name": "Test User",
+            "first_name": "Test",
+            "last_name": "User",
             "email": "userflow@test.com",
             "phone_number": "+2348099887766",
             "password": "Password123!"

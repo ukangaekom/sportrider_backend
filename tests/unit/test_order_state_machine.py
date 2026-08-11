@@ -9,10 +9,10 @@ from app.schemas.order import OrderCreateRequest
 async def test_order_lifecycle(db_session):
     # Register user & driver
     user = await auth_service.register_user(
-        db_session, RegisterRequest(full_name="Alice User", email="alice@test.com", phone_number="+2348011111111", password="password123")
+        db_session, RegisterRequest(first_name="Alice", last_name="User", email="alice@test.com", phone_number="+2348011111111", password="password123")
     )
     driver = await auth_service.register_driver(
-        db_session, RegisterRequest(full_name="Bob Driver", email="bob@test.com", phone_number="+2348022222222", password="password123")
+        db_session, RegisterRequest(first_name="Bob", last_name="Driver", email="bob@test.com", phone_number="+2348022222222", password="password123")
     )
     driver.is_verified = True
     driver.is_online = True

@@ -5,12 +5,12 @@ import pytest
 async def test_proof_of_delivery_pin_validation_flow(client):
     """Verify that wrong PoD PIN fails and correct PIN succeeds."""
     # 1. Register User & Driver
-    await client.post("/api/v1/auth/user/register", json={"full_name": "Pin User", "email": "pinuser@test.com", "phone_number": "+2348011112222", "password": "Password123!"})
+    await client.post("/api/v1/auth/user/register", json={"first_name": "Pin", "last_name": "User", "email": "pinuser@test.com", "phone_number": "+2348011112222", "password": "Password123!"})
     await client.post("/api/v1/auth/user/verify-otp", json={"phone_number": "+2348011112222", "otp_code": "1234"})
     u_login = await client.post("/api/v1/auth/user/login", json={"email": "pinuser@test.com", "password": "Password123!"})
     user_headers = {"Authorization": f"Bearer {u_login.json()['access_token']}"}
 
-    await client.post("/api/v1/auth/driver/register", json={"full_name": "Pin Driver", "email": "pindriver@test.com", "phone_number": "+2348022223333", "password": "Password123!"})
+    await client.post("/api/v1/auth/driver/register", json={"first_name": "Pin", "last_name": "Driver", "email": "pindriver@test.com", "phone_number": "+2348022223333", "password": "Password123!"})
     await client.post("/api/v1/auth/driver/verify-otp", json={"phone_number": "+2348022223333", "otp_code": "1234"})
     d_login = await client.post("/api/v1/auth/driver/login", json={"email": "pindriver@test.com", "password": "Password123!"})
     driver_headers = {"Authorization": f"Bearer {d_login.json()['access_token']}"}
@@ -63,7 +63,7 @@ async def test_proof_of_delivery_pin_validation_flow(client):
 @pytest.mark.asyncio
 async def test_order_cancellation_flow(client):
     """Verify that user can cancel an order before delivery."""
-    await client.post("/api/v1/auth/user/register", json={"full_name": "Cancel User", "email": "canceluser@test.com", "phone_number": "+2348044445555", "password": "Password123!"})
+    await client.post("/api/v1/auth/user/register", json={"first_name": "Cancel", "last_name": "User", "email": "canceluser@test.com", "phone_number": "+2348044445555", "password": "Password123!"})
     await client.post("/api/v1/auth/user/verify-otp", json={"phone_number": "+2348044445555", "otp_code": "1234"})
     u_login = await client.post("/api/v1/auth/user/login", json={"email": "canceluser@test.com", "password": "Password123!"})
     user_headers = {"Authorization": f"Bearer {u_login.json()['access_token']}"}
@@ -84,12 +84,12 @@ async def test_order_cancellation_flow(client):
 @pytest.mark.asyncio
 async def test_driver_rejection_flow(client):
     """Verify that driver can reject an assigned order and dashboard tracks rejected orders."""
-    await client.post("/api/v1/auth/user/register", json={"full_name": "Rej User", "email": "rejuser@test.com", "phone_number": "+2348066667777", "password": "Password123!"})
+    await client.post("/api/v1/auth/user/register", json={"first_name": "Rej", "last_name": "User", "email": "rejuser@test.com", "phone_number": "+2348066667777", "password": "Password123!"})
     await client.post("/api/v1/auth/user/verify-otp", json={"phone_number": "+2348066667777", "otp_code": "1234"})
     u_login = await client.post("/api/v1/auth/user/login", json={"email": "rejuser@test.com", "password": "Password123!"})
     user_headers = {"Authorization": f"Bearer {u_login.json()['access_token']}"}
 
-    await client.post("/api/v1/auth/driver/register", json={"full_name": "Rej Driver", "email": "rejdriver@test.com", "phone_number": "+2348077778888", "password": "Password123!"})
+    await client.post("/api/v1/auth/driver/register", json={"first_name": "Rej", "last_name": "Driver", "email": "rejdriver@test.com", "phone_number": "+2348077778888", "password": "Password123!"})
     await client.post("/api/v1/auth/driver/verify-otp", json={"phone_number": "+2348077778888", "otp_code": "1234"})
     d_login = await client.post("/api/v1/auth/driver/login", json={"email": "rejdriver@test.com", "password": "Password123!"})
     driver_headers = {"Authorization": f"Bearer {d_login.json()['access_token']}"}

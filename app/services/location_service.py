@@ -78,13 +78,16 @@ class LocationService:
         db: AsyncSession, order: Order, max_radius_km: float = 15.0
     ) -> Optional[Driver]:
         """
-        Find nearest active, verified, online, available driver within radius and notify via SSE.
+        Find top nearest active, verified, online, available drivers within radius
+        and dispatch location match events to at most top 5 nearest drivers.
         """
+        from app.models.notification import Notification
+
         nearby_candidates = await redis_manager.find_nearby_drivers(
             lat=order.origin_lat, lon=order.origin_lon, radius_km=max_radius_km
         )
 
-        matched_driver: Optional[Driver] = None
+        matched_drivers: List[Driver] = []
 
         if nearby_candidates:
             driver_ids = [d[0] for d in nearby_candidates]
@@ -95,16 +98,15 @@ class LocationService:
                 Driver.is_on_delivery == False
             )
             res = await db.execute(stmt)
-            active_drivers = {d.id: d for d in res.scalars().all()}
+            active_drivers_map = {d.id: d for d in res.scalars().all()}
 
-            # Select nearest verified & available driver
+            # Select drivers in distance order
             for driver_id, dist in nearby_candidates:
-                if driver_id in active_drivers:
-                    matched_driver = active_drivers[driver_id]
-                    break
+                if driver_id in active_drivers_map:
+                    matched_drivers.append(active_drivers_map[driver_id])
 
         # Fallback DB query if Redis returned no candidate matches
-        if not matched_driver:
+        if not matched_drivers:
             stmt = select(Driver).where(
                 Driver.is_verified == True,
                 Driver.is_online == True,
@@ -115,19 +117,59 @@ class LocationService:
             res = await db.execute(stmt)
             all_drivers = res.scalars().all()
 
-            best_dist = float("inf")
+            drivers_with_dist = []
             for d in all_drivers:
                 dist = haversine_distance(order.origin_lat, order.origin_lon, d.current_lat, d.current_lon)
-                if dist <= max_radius_km and dist < best_dist:
-                    best_dist = dist
-                    matched_driver = d
+                if dist <= max_radius_km:
+                    drivers_with_dist.append((d, dist))
 
-        if matched_driver:
-            order.driver_id = matched_driver.id
+            drivers_with_dist.sort(key=lambda x: x[1])
+            matched_drivers = [d[0] for d in drivers_with_dist]
+
+        # Take at most top 5 nearest drivers
+        top_5_drivers = matched_drivers[:5]
+        primary_driver: Optional[Driver] = None
+
+        if top_5_drivers:
+            primary_driver = top_5_drivers[0]
+            order.driver_id = primary_driver.id
             order.status = "matched"
             await db.commit()
 
-            # Broadcast SSE notification to User and Driver
+            # Dispatch location match SSE event & DB notification to each of the top 5 nearest drivers
+            for driver in top_5_drivers:
+                notif_driver = Notification(
+                    recipient_role="driver",
+                    recipient_id=driver.id,
+                    title="Location Match - Nearby Order",
+                    message=f"New delivery request near your location! Origin: {order.origin_address}"
+                )
+                db.add(notif_driver)
+                await sse_manager.broadcast_event(
+                    SSEEvent(
+                        event_type="location_match",
+                        target_role="driver",
+                        target_id=driver.id,
+                        payload={
+                            "order_id": order.id,
+                            "message": f"New delivery request near your location! Origin: {order.origin_address}",
+                            "origin_address": order.origin_address,
+                            "destination_address": order.destination_address,
+                            "price": order.price
+                        }
+                    )
+                )
+
+            # Broadcast SSE event & DB notification to User
+            notif_user = Notification(
+                recipient_role="user",
+                recipient_id=order.user_id,
+                title="Location Match Found",
+                message=f"Rider {primary_driver.full_name} matched nearby! Order dispatched to top {len(top_5_drivers)} nearest drivers."
+            )
+            db.add(notif_user)
+            await db.commit()
+
             await sse_manager.broadcast_event(
                 SSEEvent(
                     event_type="location_match",
@@ -135,29 +177,19 @@ class LocationService:
                     target_id=order.user_id,
                     payload={
                         "order_id": order.id,
-                        "message": f"Rider {matched_driver.full_name} matched nearby! Please proceed to payment.",
-                        "driver_id": matched_driver.id,
-                        "driver_phone": matched_driver.phone_number
+                        "message": f"Rider {primary_driver.full_name} matched nearby! Dispatched to top {len(top_5_drivers)} nearest riders. Please proceed to payment.",
+                        "driver_id": primary_driver.id,
+                        "driver_phone": primary_driver.phone_number,
+                        "top_drivers_notified": len(top_5_drivers)
                     }
                 )
             )
-            await sse_manager.broadcast_event(
-                SSEEvent(
-                    event_type="location_match",
-                    target_role="driver",
-                    target_id=matched_driver.id,
-                    payload={
-                        "order_id": order.id,
-                        "message": f"New delivery request near your location! Origin: {order.origin_address}",
-                        "origin_address": order.origin_address,
-                        "destination_address": order.destination_address,
-                        "price": order.price
-                    }
-                )
+            logger.info(
+                f"Location match for order {order.id}: dispatched to top {len(top_5_drivers)} drivers (primary: {primary_driver.id})"
             )
-            logger.info(f"Matched order {order.id} with driver {matched_driver.id}")
 
-        return matched_driver
+        return primary_driver
+
 
 
 location_service = LocationService()

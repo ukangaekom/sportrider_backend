@@ -6,7 +6,7 @@ async def test_opay_payment_tigerbeetle_credit_and_daily_settlement(client):
     # Setup User
     await client.post(
         "/api/v1/auth/user/register",
-        json={"full_name": "Pay User", "email": "payuser@test.com", "phone_number": "+2348077665544", "password": "Password123!"}
+        json={"first_name": "Pay", "last_name": "User", "email": "payuser@test.com", "phone_number": "+2348077665544", "password": "Password123!"}
     )
     await client.post("/api/v1/auth/user/verify-otp", json={"phone_number": "+2348077665544", "otp_code": "1234"})
     user_login = await client.post("/api/v1/auth/user/login", json={"email": "payuser@test.com", "password": "Password123!"})
@@ -16,7 +16,7 @@ async def test_opay_payment_tigerbeetle_credit_and_daily_settlement(client):
     # Setup Driver
     await client.post(
         "/api/v1/auth/driver/register",
-        json={"full_name": "Pay Driver", "email": "paydriver@test.com", "phone_number": "+2348088776655", "password": "Password123!"}
+        json={"first_name": "Pay", "last_name": "Driver", "email": "paydriver@test.com", "phone_number": "+2348088776655", "password": "Password123!"}
     )
     await client.post("/api/v1/auth/driver/verify-otp", json={"phone_number": "+2348088776655", "otp_code": "1234"})
     driver_login = await client.post("/api/v1/auth/driver/login", json={"email": "paydriver@test.com", "password": "Password123!"})

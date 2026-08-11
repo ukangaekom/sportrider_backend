@@ -72,15 +72,23 @@ Connection: keep-alive
 
 ## 📩 Event Types & Payload Schemas
 
-### 1. `location_match` (Sent to Driver)
-Triggered when a nearby delivery request is matched to the rider.
+### 1. `location_match` (Sent to Top 5 Nearest Drivers & User)
+Triggered when an order origin matches nearby active drivers. The event is dispatched via SSE to at most the **top 5 nearest verified & online drivers** within radius.
 
 ```text
 event: location_match
 data: {"order_id": 42, "origin_address": "Ikeja, Lagos", "destination_address": "VI, Lagos", "price": 3500.0}
 ```
 
-### 2. `order_accepted` (Sent to User)
+### 2. `goods_pending` (Sent to User)
+Triggered when a user creates a delivery order and the goods enter pending status.
+
+```text
+event: goods_pending
+data: {"order_id": 42, "status": "pending", "delivery_pin": "8492", "message": "Your order #42 is pending delivery."}
+```
+
+### 3. `order_accepted` (Sent to User)
 Triggered when a driver accepts the order.
 
 ```text
@@ -88,7 +96,7 @@ event: order_accepted
 data: {"order_id": 42, "driver_id": 7, "driver_name": "Samuel Rider", "status": "accepted"}
 ```
 
-### 3. `payment_confirmed` (Sent to User & Driver)
+### 4. `payment_confirmed` (Sent to User & Driver)
 Triggered upon successful OPay payment webhook receipt.
 
 ```text
@@ -96,15 +104,15 @@ event: payment_confirmed
 data: {"order_id": 42, "amount": 3500.0, "status": "paid"}
 ```
 
-### 4. `order_delivered` (Sent to User)
-Triggered when the driver completes delivery.
+### 5. `goods_delivered` / `order_delivered` (Sent to User)
+Triggered when the driver completes delivery with Proof-of-Delivery PIN confirmation.
 
 ```text
-event: order_delivered
-data: {"order_id": 42, "status": "delivered", "delivered_at": "2026-08-03T12:30:00Z"}
+event: goods_delivered
+data: {"order_id": 42, "status": "delivered", "recipient_name": "John Receiver", "message": "Your goods for order #42 have been delivered successfully!"}
 ```
 
-### 5. `payout_completed` (Sent to Driver)
+### 6. `payout_completed` (Sent to Driver)
 Triggered after end-of-day bank settlement execution.
 
 ```text

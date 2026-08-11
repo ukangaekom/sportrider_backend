@@ -7,7 +7,8 @@ async def test_driver_registration_verification_bank_and_dashboard_flow(client):
     reg_resp = await client.post(
         "/api/v1/auth/driver/register",
         json={
-            "full_name": "Samuel Driver",
+            "first_name": "Samuel",
+            "last_name": "Driver",
             "email": "samueldriver@test.com",
             "phone_number": "+2348055443322",
             "password": "Password123!"
